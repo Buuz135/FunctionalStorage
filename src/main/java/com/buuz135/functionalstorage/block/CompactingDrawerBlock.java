@@ -12,8 +12,8 @@ import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,9 +24,14 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
 
 
 public class CompactingDrawerBlock extends Drawer<CompactingDrawerTile> {
@@ -176,8 +181,8 @@ public class CompactingDrawerBlock extends Drawer<CompactingDrawerTile> {
             this.slots = slots;
         }
 
-        public ResourceHandler<ItemResource> initCapabilities(ItemStack stack) {
-            return new CompactingStackItemHandler(stack, slots);
+        public ResourceHandler<ItemResource> initCapabilities(ItemAccess access, ServerLevel level) {
+            return new CompactingStackItemHandler(access, slots, 8f, level);
         }
 
     }

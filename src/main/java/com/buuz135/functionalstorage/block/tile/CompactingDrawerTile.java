@@ -5,13 +5,11 @@ import com.buuz135.functionalstorage.client.gui.DrawerInfoGuiAddon;
 import com.buuz135.functionalstorage.inventory.CompactingInventoryHandler;
 import com.buuz135.functionalstorage.item.FSAttachments;
 import com.buuz135.functionalstorage.util.CompactingUtil;
-import com.buuz135.functionalstorage.util.StorageTags;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.block.BasicTileBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -19,12 +17,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
-import java.util.ArrayList;
+
 import java.util.List;
 
 public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingDrawerTile> {
@@ -62,6 +58,10 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
                 return CompactingDrawerTile.this.isLocked();
             }
 
+            @Override
+            public Level getLevel() {
+                return CompactingDrawerTile.this.level;
+            }
         };
         this.hasCheckedRecipes = false;
     }
@@ -87,11 +87,7 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
     public void serverTick(Level level, BlockPos pos, BlockState state, CompactingDrawerTile blockEntity) {
         super.serverTick(level, pos, state, blockEntity);
         if (!hasCheckedRecipes) {
-            if (!handler.getParent().isEmpty()) {
-                CompactingUtil compactingUtil = new CompactingUtil(this.level, 3);
-                compactingUtil.setup(handler.getParent());
-                handler.setup(compactingUtil);
-            }
+            handler.recalculate(handler.getParent(), -1);
             hasCheckedRecipes = true;
         }
     }
@@ -102,10 +98,7 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
         if (!handler.isSetup() && slot != -1 && isServer() && handler.isValid(slot, ItemResource.of(stack))) {
             stack = playerIn.getItemInHand(hand).copy();
             stack.setCount(1);
-            CompactingUtil compactingUtil = new CompactingUtil(this.level, 3);
-            compactingUtil.setup(stack, slot);
-            List<CompactingUtil.Result> rearrangedResults = compactingUtil.rearrangeResults(stack, slot);
-            handler.setupWithRearrangedResults(rearrangedResults);
+            handler.recalculate(stack, slot);
             markForUpdate();
         }
         return super.onSlotActivated(playerIn, hand, facing, hitX, hitY, hitZ, slot);

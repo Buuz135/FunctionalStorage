@@ -37,6 +37,10 @@ public class FSTestHelper extends ExtendedGameTestHelper {
         setBlock(pos, FunctionalStorage.DRAWER_TYPES.get(type).getFirst().getBlock());
     }
 
+    public void setCompactingDrawer(BlockPos pos) {
+        setBlock(pos, FunctionalStorage.COMPACTING_DRAWER.getBlock());
+    }
+
     public void insertAll(BlockPos pos, ItemStack stack, Direction direction) {
         assertValueEqual(stack.count(), insert(pos, stack, direction), "amount inserted");
     }

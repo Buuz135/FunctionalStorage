@@ -55,6 +55,54 @@ public class DrawerItemHandlerTests {
 
     @GameTest
     @EmptyTemplate
+    @TestHolder(description = "Tests whether compacting drawers items behave correctly as resource handlers")
+    static void testCompacingRoundtrip(FSTestHelper helper) {
+        var pos = new BlockPos(1, 0, 1);
+        helper.setCompactingDrawer(pos);
+
+        int amount = 9 * 64;
+        helper.insertAll(pos, new ItemStack(Items.IRON_NUGGET, amount), Direction.UP);
+
+        var drawerItem = helper.dropAndDestroy(pos);
+
+        var capability = helper.requireCapability(Capabilities.Item.ITEM, drawerItem);
+
+        helper.assertValueEqual(capability.getResource(0).getItem(), Items.IRON_NUGGET, "item");
+        helper.assertValueEqual(capability.getAmountAsInt(0), amount, "item count");
+
+        helper.assertValueEqual(capability.getResource(1).getItem(), Items.IRON_INGOT, "2nd item");
+        helper.assertValueEqual(capability.getAmountAsInt(1), amount / 9, "2nd item count");
+
+        helper.assertValueEqual(capability.getResource(2).getItem(), Items.IRON_BLOCK, "3rd item");
+        helper.assertValueEqual(capability.getAmountAsInt(2), amount / 9 / 9, "3rd item count");
+
+        try (var transaction = Transaction.openRoot()) {
+            helper.assertValueEqual(capability.extract(ItemResource.of(Items.IRON_NUGGET), 32, transaction), 32, "extracted items");
+            amount -= 32;
+            helper.assertValueEqual(capability.insert(ItemResource.of(Items.IRON_INGOT), 12, transaction), 12, "inserted ingots");
+            amount += 12 * 9;
+            helper.assertValueEqual(capability.insert(ItemResource.of(Items.IRON_BLOCK), 2, transaction), 2, "inserted blocks");
+            amount += 2 * 9 * 9;
+            transaction.commit();
+        }
+
+        helper.assertValueEqual(capability.getAmountAsInt(0), amount, "item count");
+        helper.assertValueEqual(capability.getAmountAsInt(1), amount / 9, "2nd item count");
+        helper.assertValueEqual(capability.getAmountAsInt(2), amount / 9 / 9, "3rd item count");
+
+        var player = helper.makeTickingMockServerPlayerInCorner(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, drawerItem);
+        helper.placeAt(player, player.getItemInHand(InteractionHand.MAIN_HAND), pos.below(), Direction.UP);
+        helper.assertValueEqual(
+                helper.requireCapability(Capabilities.Item.BLOCK, pos, Direction.UP).getAmountAsInt(0),
+                amount, "items contained in placed block"
+        );
+
+        helper.succeed();
+    }
+
+    @GameTest
+    @EmptyTemplate
     @TestHolder(description = "Tests whether drawer items can vend infinite items with the creative vending upgrade")
     static void testCreativeVending(FSTestHelper helper) {
         var pos = new BlockPos(1, 0, 1);

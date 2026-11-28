@@ -111,6 +111,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -233,8 +234,8 @@ public class FunctionalStorage extends ModuleController {
             }, DRAWER_TYPES.values().stream().flatMap(List::stream).map(bl -> (ItemLike)bl.block().get()).toArray(ItemLike[]::new));
 
             event.registerItem(Capabilities.Item.ITEM, (object, context) -> {
-                if (object.getItem() instanceof CompactingDrawerBlock.CompactingDrawerItem di) {
-                    return di.initCapabilities(object);
+                if (ServerLifecycleHooks.getCurrentServer() != null && object.getItem() instanceof CompactingDrawerBlock.CompactingDrawerItem di) {
+                    return di.initCapabilities(context, ServerLifecycleHooks.getCurrentServer().overworld());
                 }
                 return null;
             }, COMPACTING_DRAWER.asItem(), SIMPLE_COMPACTING_DRAWER.asItem(), FRAMED_COMPACTING_DRAWER.asItem(), FRAMED_SIMPLE_COMPACTING_DRAWER.asItem());

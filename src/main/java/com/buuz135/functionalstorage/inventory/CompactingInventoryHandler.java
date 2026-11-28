@@ -4,12 +4,12 @@ import com.buuz135.functionalstorage.util.CompactingUtil;
 import com.buuz135.functionalstorage.util.StorageTags;
 import com.buuz135.functionalstorage.util.Utils;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -29,7 +29,7 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
     private int amount;
     private ItemStack parent;
     private List<CompactingUtil.Result> resultList;
-    private final int slots;
+    protected final int slots;
     private int configuredSlots;
 
     public CompactingInventoryHandler(int slots) {
@@ -67,31 +67,28 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
         return resultList.stream().anyMatch(result -> !result.getResult().isEmpty());
     }
 
-    public void setup(CompactingUtil compactingUtil) {
-        this.resultList = compactingUtil.getResults();
-        this.parent = compactingUtil.getResults().get(0).getResult();
+    private void setup(List<CompactingUtil.Result> results) {
+        this.resultList = results;
+        this.parent = results.get(0).getResult();
         if (this.parent.isEmpty()) {
-            this.parent = compactingUtil.getResults().get(1).getResult();
+            this.parent = results.get(1).getResult();
         }
-        if (this.parent.isEmpty() && compactingUtil.getResults().size() >= 3) {
-            this.parent = compactingUtil.getResults().get(2).getResult();
+        if (this.parent.isEmpty() && results.size() >= 3) {
+            this.parent = results.get(2).getResult();
         }
         this.configuredSlots = (int) this.resultList.stream().filter(result -> !result.getResult().isEmpty()).count();
         onChange();
     }
 
-    public void setupWithRearrangedResults(List<CompactingUtil.Result> rearrangedResults) {
-        this.resultList = rearrangedResults;
-        this.parent = rearrangedResults.get(0).getResult();
-        if (this.parent.isEmpty()) {
-            this.parent = rearrangedResults.get(1).getResult();
+    public void recalculate(ItemStack parent, int parentSlot) {
+        if (!parent.isEmpty()) {
+            CompactingUtil compactingUtil = new CompactingUtil(getLevel(), this.slots);
+            compactingUtil.setup(parent, parentSlot);
+            this.setup(compactingUtil.getResults());
         }
-        if (this.parent.isEmpty() && rearrangedResults.size() >= 3) {
-            this.parent = rearrangedResults.get(2).getResult();
-        }
-        this.configuredSlots = (int) this.resultList.stream().filter(result -> !result.getResult().isEmpty()).count();
-        onChange();
     }
+
+    public abstract Level getLevel();
 
     public void reset() {
         if (isLocked()) return;
@@ -114,17 +111,6 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
     public int getSlotLimitBase(int slot) {
         if (slot == this.slots) return Integer.MAX_VALUE;
         return (int) Math.min(Integer.MAX_VALUE, Math.floor((configuredSlots == 2 ? 64 * 9d : 64 * 9d * 9) / this.resultList.get(slot).getNeeded()));
-    }
-
-    private boolean canInsert(int slot, ItemResource resource) {
-        if (!isValid(slot, resource)) {
-            return false;
-        }
-        if (slot < this.slots) {
-            CompactingUtil.Result bigStack = this.resultList.get(slot);
-            return !bigStack.getResource().isEmpty() && resource.equals(bigStack.getResource());
-        }
-        return false;
     }
 
     @Override
@@ -161,7 +147,19 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
         return configuredSlots == 2 ? 64 * 9d * getMultiplier() : 64 * 9d * 9 * getMultiplier();
     }
 
+    /**
+     * Called as part of {@link #onRootCommit(Integer)} to notify the tile entity that the transaction has concluded by being committed (and it can mark itself as changed).
+     */
     public abstract void onChange();
+
+    /**
+     * Called every time an operation causes modification to the contents, so that if this storage is backed by {@link ItemAccess}, the backing item can be updated using {@link ItemAccess#exchange(ItemResource, int, TransactionContext)}
+     *
+     * @param context transaction context
+     */
+    public void onContentsUpdated(TransactionContext context) {
+
+    }
 
     public abstract float getMultiplier();
 
@@ -205,12 +203,28 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
         return !resource.isEmpty() && !resource.is(StorageTags.DRAWER_STORAGE_DENYLIST);
     }
 
+    private boolean canInsert(int slot, ItemResource resource) {
+        if (!isValid(slot, resource)) {
+            return false;
+        }
+        if (slot < this.slots) {
+            CompactingUtil.Result bigStack = this.resultList.get(slot);
+            return !bigStack.getResource().isEmpty() && resource.equals(bigStack.getResource());
+        }
+        return false;
+    }
+
     @Override
     public int insert(int index, ItemResource resource, int requested, TransactionContext transaction) {
         TransferPreconditions.checkNonEmptyNonNegative(resource, requested);
         if (requested == 0) return 0;
         if (isVoid() && index == slots && isVoidValid(resource) || isCreative() && isVoidValid(resource))
             return requested;
+        // Try to set up the drawer if it is not set up yet and the resource is valid for the slot
+        if (!isSetup() && !isLocked() && index < slots && isValid(index, resource)) {
+            var possibleParent = resource.toStack(1);
+            recalculate(possibleParent, index);
+        }
         if (!canInsert(index, resource)) return 0;
         CompactingUtil.Result result = resultList.get(index);
         long availableBaseUnits = (long) getSlotLimit(index) * result.getNeeded() - amount;
@@ -219,6 +233,7 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
         if (accepted <= 0) return 0;
         updateSnapshots(transaction);
         amount = (int) Math.min((long) amount + (long) accepted * result.getNeeded(), (int) Math.floor(getTotalAmount()));
+        onContentsUpdated(transaction);
         return accepted;
     }
 
@@ -232,6 +247,7 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
         if (extracted <= 0) return 0;
         updateSnapshots(transaction);
         amount -= extracted * result.getNeeded();
+        onContentsUpdated(transaction);
         return extracted;
     }
 

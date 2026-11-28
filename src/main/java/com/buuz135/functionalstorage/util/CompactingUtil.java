@@ -3,14 +3,11 @@ package com.buuz135.functionalstorage.util;
 import com.buuz135.functionalstorage.FunctionalStorage;
 import com.buuz135.functionalstorage.recipe.CustomCompactingRecipe;
 import com.hrznstudio.titanium.util.RecipeUtil;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,10 +41,6 @@ public class CompactingUtil {
         this.resultAmount = resultAmount;
         this.results = new ArrayList<>();
         this.recipes = (List<CustomCompactingRecipe>) RecipeUtil.getRecipes(level, FunctionalStorage.CUSTOM_COMPACTING_RECIPE_TYPE.value());
-    }
-
-    public void setup(ItemStack stack){
-        setup(stack, -1);
     }
 
     public void setup(ItemStack stack, int slot){
