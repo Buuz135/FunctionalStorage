@@ -59,8 +59,8 @@ import com.buuz135.functionalstorage.recipe.FramedDrawerRecipe;
 import com.buuz135.functionalstorage.recipe.TagWithoutComponentIngredient;
 import com.buuz135.functionalstorage.util.DrawerWoodType;
 import com.buuz135.functionalstorage.util.IWoodType;
+import com.buuz135.functionalstorage.world.CompactingDrawerTracker;
 import com.hrznstudio.titanium.container.BasicAddonContainer;
-import com.hrznstudio.titanium.container.addon.UpdatableSlotItemHandler;
 import com.hrznstudio.titanium.datagenerator.loot.TitaniumLootTableProvider;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.module.BlockWithTile;
@@ -105,6 +105,7 @@ import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -221,6 +222,14 @@ public class FunctionalStorage extends ModuleController {
                             event.getCarriedSlotAccess().set(oldUpgrade);
                             event.setCanceled(true);
                         }
+                    }
+                })
+                .subscribe();
+
+        EventManager.forge(OnDatapackSyncEvent.class)
+                .process(event -> {
+                    if (event.getPlayer() == null) { // Only when a reload happens server-wide
+                        CompactingDrawerTracker.recipesUpdated(event.getPlayerList().getServer());
                     }
                 })
                 .subscribe();

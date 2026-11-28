@@ -67,7 +67,7 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
         return resultList.stream().anyMatch(result -> !result.getResult().isEmpty());
     }
 
-    private void setup(List<CompactingUtil.Result> results) {
+    public void setup(List<CompactingUtil.Result> results) {
         this.resultList = results;
         this.parent = results.get(0).getResult();
         if (this.parent.isEmpty()) {
@@ -81,10 +81,39 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
     }
 
     public void recalculate(ItemStack parent, int parentSlot) {
+        boolean rearrangeWithParentFixed = false;
+        if (parentSlot == -1) {
+            for (int i = 0; i < this.slots; i++) {
+                if (ItemResource.of(parent).equals(getResource(i))) {
+                    parentSlot = i;
+                    rearrangeWithParentFixed = true;
+                    break;
+                }
+            }
+        }
+
         if (!parent.isEmpty()) {
+            var oldParent = getParent().copyWithCount(this.amount);
+            for (CompactingUtil.Result result : getResultList()) {
+                if (ItemStack.isSameItemSameComponents(result.getResult(), oldParent)) {
+                    oldParent.setCount(this.amount / result.getNeeded());
+                    break;
+                }
+            }
+
             CompactingUtil compactingUtil = new CompactingUtil(getLevel(), this.slots);
             compactingUtil.setup(parent, parentSlot);
-            this.setup(compactingUtil.getResults());
+            this.setup(rearrangeWithParentFixed ? compactingUtil.rearrangeResults(parent, parentSlot) : compactingUtil.getResults());
+
+            // Recalculate the amount based on the old parent
+            if (!oldParent.isEmpty()) {
+                for (CompactingUtil.Result result : compactingUtil.getResults()) {
+                    if (ItemStack.isSameItemSameComponents(result.getResult(), oldParent)) {
+                        this.amount = oldParent.getCount() * result.getNeeded();
+                        break;
+                    }
+                }
+            }
         }
     }
 

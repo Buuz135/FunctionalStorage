@@ -5,10 +5,12 @@ import com.buuz135.functionalstorage.client.gui.DrawerInfoGuiAddon;
 import com.buuz135.functionalstorage.inventory.CompactingInventoryHandler;
 import com.buuz135.functionalstorage.item.FSAttachments;
 import com.buuz135.functionalstorage.util.CompactingUtil;
+import com.buuz135.functionalstorage.world.CompactingDrawerTracker;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.block.BasicTileBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +22,9 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
-public class SimpleCompactingDrawerTile extends ItemControllableDrawerTile<SimpleCompactingDrawerTile> {
+import java.util.List;
+
+public class SimpleCompactingDrawerTile extends ItemControllableDrawerTile<SimpleCompactingDrawerTile> implements CompactingDrawerTracker.ReloadListener {
 
     @Save
     public CompactingInventoryHandler handler;
@@ -96,7 +100,10 @@ public class SimpleCompactingDrawerTile extends ItemControllableDrawerTile<Simpl
         if (!handler.isSetup() && slot != -1 && handler.isValid(slot, ItemResource.of(stack))) {
             stack = playerIn.getItemInHand(hand).copy();
             stack.setCount(1);
-            handler.recalculate(stack, slot);
+            CompactingUtil compactingUtil = new CompactingUtil(this.level, 2);
+            compactingUtil.setup(stack, slot);
+            List<CompactingUtil.Result> rearrangedResults = compactingUtil.rearrangeResults(stack, slot);
+            handler.setup(rearrangedResults);
             markForUpdate();
         }
         return super.onSlotActivated(playerIn, hand, facing, hitX, hitY, hitZ, slot);
@@ -133,4 +140,24 @@ public class SimpleCompactingDrawerTile extends ItemControllableDrawerTile<Simpl
         return handler;
     }
 
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (level instanceof ServerLevel sl) {
+            CompactingDrawerTracker.getInstance(sl).addPosition(getBlockPos());
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level instanceof ServerLevel sl) {
+            CompactingDrawerTracker.getInstance(sl).removePosition(getBlockPos());
+        }
+    }
+
+    @Override
+    public void afterReload() {
+        this.hasCheckedRecipes = false;
+    }
 }

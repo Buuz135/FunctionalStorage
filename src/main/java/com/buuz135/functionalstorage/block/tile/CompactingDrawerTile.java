@@ -5,6 +5,7 @@ import com.buuz135.functionalstorage.client.gui.DrawerInfoGuiAddon;
 import com.buuz135.functionalstorage.inventory.CompactingInventoryHandler;
 import com.buuz135.functionalstorage.item.FSAttachments;
 import com.buuz135.functionalstorage.util.CompactingUtil;
+import com.buuz135.functionalstorage.world.CompactingDrawerTracker;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.block.BasicTileBlock;
 import net.minecraft.core.BlockPos;
@@ -20,15 +21,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.List;
 
-public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingDrawerTile> {
+public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingDrawerTile> implements CompactingDrawerTracker.ReloadListener {
 
     @Save
     public CompactingInventoryHandler handler;
     @Save
     private boolean hasCheckedRecipes;
+
+    @VisibleForTesting
+    public long lastRecipeCheckTime;
 
     public CompactingDrawerTile(BasicTileBlock<CompactingDrawerTile> base, BlockEntityType<CompactingDrawerTile> blockEntityType, BlockPos pos, BlockState state) {
         super(base, blockEntityType, pos, state, new DrawerProperties(8, FSAttachments.ITEM_STORAGE_MODIFIER));
@@ -89,6 +94,7 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
         if (!hasCheckedRecipes) {
             handler.recalculate(handler.getParent(), -1);
             hasCheckedRecipes = true;
+            lastRecipeCheckTime = level.getGameTime();
         }
     }
 
@@ -98,7 +104,10 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
         if (!handler.isSetup() && slot != -1 && isServer() && handler.isValid(slot, ItemResource.of(stack))) {
             stack = playerIn.getItemInHand(hand).copy();
             stack.setCount(1);
-            handler.recalculate(stack, slot);
+            CompactingUtil compactingUtil = new CompactingUtil(this.level, 3);
+            compactingUtil.setup(stack, slot);
+            List<CompactingUtil.Result> rearrangedResults = compactingUtil.rearrangeResults(stack, slot);
+            handler.setup(rearrangedResults);
             markForUpdate();
         }
         return super.onSlotActivated(playerIn, hand, facing, hitX, hitY, hitZ, slot);
@@ -135,4 +144,24 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
         return handler;
     }
 
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (level instanceof ServerLevel sl) {
+            CompactingDrawerTracker.getInstance(sl).addPosition(getBlockPos());
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level instanceof ServerLevel sl) {
+            CompactingDrawerTracker.getInstance(sl).removePosition(getBlockPos());
+        }
+    }
+
+    @Override
+    public void afterReload() {
+        this.hasCheckedRecipes = false;
+    }
 }
