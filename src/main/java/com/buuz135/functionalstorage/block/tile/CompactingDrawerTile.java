@@ -4,7 +4,6 @@ import com.buuz135.functionalstorage.FunctionalStorage;
 import com.buuz135.functionalstorage.client.gui.DrawerInfoGuiAddon;
 import com.buuz135.functionalstorage.inventory.CompactingInventoryHandler;
 import com.buuz135.functionalstorage.item.FSAttachments;
-import com.buuz135.functionalstorage.util.CompactingUtil;
 import com.buuz135.functionalstorage.world.CompactingDrawerTracker;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.block.BasicTileBlock;
@@ -23,9 +22,8 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.VisibleForTesting;
 
-import java.util.List;
-
 public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingDrawerTile> implements CompactingDrawerTracker.ReloadListener {
+    private final int slots;
 
     @Save
     public CompactingInventoryHandler handler;
@@ -35,9 +33,10 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
     @VisibleForTesting
     public long lastRecipeCheckTime;
 
-    public CompactingDrawerTile(BasicTileBlock<CompactingDrawerTile> base, BlockEntityType<CompactingDrawerTile> blockEntityType, BlockPos pos, BlockState state) {
+    public CompactingDrawerTile(BasicTileBlock<CompactingDrawerTile> base, BlockEntityType<CompactingDrawerTile> blockEntityType, BlockPos pos, BlockState state, int slots) {
         super(base, blockEntityType, pos, state, new DrawerProperties(8, FSAttachments.ITEM_STORAGE_MODIFIER));
-        this.handler = new CompactingInventoryHandler(3) {
+        this.slots = slots;
+        this.handler = new CompactingInventoryHandler(slots) {
             @Override
             public void onChange() {
                 CompactingDrawerTile.this.markForUpdate();
@@ -74,18 +73,37 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
     @Override
     public void initClient() {
         super.initClient();
-        addGuiAddonFactory(() -> new DrawerInfoGuiAddon(64, 16,
-                com.buuz135.functionalstorage.util.Utils.resourceLocation(FunctionalStorage.MOD_ID, this instanceof CompactingFramedDrawerTile ? "textures/block/framed_front_compacting.png" : "textures/block/compacting_drawer_front.png"),
-                3,
-                integer -> {
-                    if (integer == 0) return Pair.of(28, 28);
-                    if (integer == 1) return Pair.of(4, 28);
-                    return Pair.of(16, 4);
-                },
-                integer -> getStorage().getStackInSlot(integer),
-                integer -> getStorage().getSlotLimit(integer),
-                integer -> getHandler().getResultList().get(integer).getResult()
-        ));
+        addGui();
+    }
+
+    protected void addGui() {
+        if (slots == 3) {
+            addGuiAddonFactory(() -> new DrawerInfoGuiAddon(64, 16,
+                    com.buuz135.functionalstorage.util.Utils.resourceLocation(FunctionalStorage.MOD_ID, this instanceof CompactingFramedDrawerTile ? "textures/block/framed_front_compacting.png" : "textures/block/compacting_drawer_front.png"),
+                    3,
+                    integer -> {
+                        if (integer == 0) return Pair.of(28, 28);
+                        if (integer == 1) return Pair.of(4, 28);
+                        return Pair.of(16, 4);
+                    },
+                    integer -> getStorage().getStackInSlot(integer),
+                    integer -> getStorage().getSlotLimit(integer),
+                    integer -> getHandler().getResultList().get(integer).getResult()
+            ));
+        } else if (slots == 2) {
+            addGuiAddonFactory(() -> new DrawerInfoGuiAddon(64, 16,
+                    com.buuz135.functionalstorage.util.Utils.resourceLocation(FunctionalStorage.MOD_ID, "textures/block/simple_compacting_drawer_front.png"),
+                    2,
+                    integer -> {
+                        if (integer == 0) return Pair.of(16, 28);
+                        if (integer == 1) return Pair.of(16, 4);
+                        return Pair.of(16, 4);
+                    },
+                    integer -> getStorage().getStackInSlot(integer),
+                    integer -> getStorage().getSlotLimit(integer),
+                    integer -> getHandler().getResultList().get(integer).getResult()
+            ));
+        }
     }
 
     @Override
@@ -98,6 +116,7 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
         }
     }
 
+    @Override
     public InteractionResult onSlotActivated(Player playerIn, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ, int slot) {
         ItemStack stack = playerIn.getItemInHand(hand);
         if (stack.getItem().equals(FunctionalStorage.CONFIGURATION_TOOL.get()) || stack.getItem().equals(FunctionalStorage.LINKING_TOOL.get())) return InteractionResult.PASS;

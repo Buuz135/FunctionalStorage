@@ -68,8 +68,8 @@ public final class FunctionalStorageClient {
             event.registerBlockEntityRenderer((BlockEntityType<? extends FluidDrawerTile>) FunctionalStorage.FRAMED_FLUID_DRAWER_1.type().get(), context -> new FluidDrawerRenderer());
             event.registerBlockEntityRenderer((BlockEntityType<? extends FluidDrawerTile>) FunctionalStorage.FRAMED_FLUID_DRAWER_2.type().get(), context -> new FluidDrawerRenderer());
             event.registerBlockEntityRenderer((BlockEntityType<? extends FluidDrawerTile>) FunctionalStorage.FRAMED_FLUID_DRAWER_4.type().get(), context -> new FluidDrawerRenderer());
-            event.registerBlockEntityRenderer((BlockEntityType<? extends SimpleCompactingDrawerTile>) FunctionalStorage.SIMPLE_COMPACTING_DRAWER.type().get(), context -> new SimpleCompactingDrawerRenderer());
-            event.registerBlockEntityRenderer((BlockEntityType<? extends SimpleCompactingDrawerTile>) FunctionalStorage.FRAMED_SIMPLE_COMPACTING_DRAWER.type().get(), context -> new SimpleCompactingDrawerRenderer());
+            event.registerBlockEntityRenderer((BlockEntityType<? extends CompactingDrawerTile>) FunctionalStorage.SIMPLE_COMPACTING_DRAWER.type().get(), context -> new SimpleCompactingDrawerRenderer());
+            event.registerBlockEntityRenderer((BlockEntityType<? extends CompactingDrawerTile>) FunctionalStorage.FRAMED_SIMPLE_COMPACTING_DRAWER.type().get(), context -> new SimpleCompactingDrawerRenderer());
             event.registerBlockEntityRenderer((BlockEntityType<? extends StorageControllerTile<?>>) FunctionalStorage.DRAWER_CONTROLLER.type().get(), context -> new ControllerRenderer());
             event.registerBlockEntityRenderer((BlockEntityType<? extends StorageControllerTile<?>>) FunctionalStorage.FRAMED_DRAWER_CONTROLLER.type().get(), context -> new ControllerRenderer());
         }).subscribe();

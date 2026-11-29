@@ -1,6 +1,6 @@
 package com.buuz135.functionalstorage.client;
 
-import com.buuz135.functionalstorage.block.tile.SimpleCompactingDrawerTile;
+import com.buuz135.functionalstorage.block.tile.CompactingDrawerTile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.item.ItemStack;
@@ -8,10 +8,10 @@ import org.joml.Vector3f;
 
 import static com.buuz135.functionalstorage.util.MathUtils.createTransformMatrix;
 
-public class SimpleCompactingDrawerRenderer extends BaseDrawerRenderer<SimpleCompactingDrawerTile> {
+public class SimpleCompactingDrawerRenderer extends BaseDrawerRenderer<CompactingDrawerTile> {
 
     @Override
-    public void renderItems(SimpleCompactingDrawerTile tile, PoseStack matrixStack, SubmitNodeCollector collector, int lightCoords) {
+    public void renderItems(CompactingDrawerTile tile, PoseStack matrixStack, SubmitNodeCollector collector, int lightCoords) {
         ItemStack stack = tile.getHandler().getResultList().get(0).getResult();
         if (!stack.isEmpty()) {
             matrixStack.pushPose();

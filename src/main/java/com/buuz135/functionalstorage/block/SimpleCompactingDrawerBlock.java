@@ -1,7 +1,7 @@
 package com.buuz135.functionalstorage.block;
 
 import com.buuz135.functionalstorage.FunctionalStorage;
-import com.buuz135.functionalstorage.block.tile.SimpleCompactingDrawerTile;
+import com.buuz135.functionalstorage.block.tile.CompactingDrawerTile;
 import com.buuz135.functionalstorage.recipe.TagWithoutComponentIngredient;
 import com.buuz135.functionalstorage.util.StorageTags;
 import com.hrznstudio.titanium.block.RotatableBlock;
@@ -22,10 +22,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class SimpleCompactingDrawerBlock extends Drawer<SimpleCompactingDrawerTile> {
+public class SimpleCompactingDrawerBlock extends Drawer<CompactingDrawerTile> {
 
     public SimpleCompactingDrawerBlock(String name, Properties properties) {
-        super(name, properties, SimpleCompactingDrawerTile.class);
+        super(name, properties, CompactingDrawerTile.class);
         setItemGroup(FunctionalStorage.TAB);
         registerDefaultState(defaultBlockState().setValue(Drawer.FACING_HORIZONTAL_CUSTOM, Direction.NORTH).setValue(DrawerBlock.LOCKED, false));
     }
@@ -50,8 +50,8 @@ public class SimpleCompactingDrawerBlock extends Drawer<SimpleCompactingDrawerTi
     }
 
     @Override
-    public BlockEntityType.BlockEntitySupplier<SimpleCompactingDrawerTile> getTileEntityFactory() {
-        return (blockPos, state) -> new SimpleCompactingDrawerTile(this, (BlockEntityType<SimpleCompactingDrawerTile>) FunctionalStorage.SIMPLE_COMPACTING_DRAWER.type().get(), blockPos, state);
+    public BlockEntityType.BlockEntitySupplier<CompactingDrawerTile> getTileEntityFactory() {
+        return (blockPos, state) -> new CompactingDrawerTile(this, (BlockEntityType<CompactingDrawerTile>) FunctionalStorage.SIMPLE_COMPACTING_DRAWER.type().get(), blockPos, state, 2);
     }
 
     @Override

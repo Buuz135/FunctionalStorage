@@ -17,13 +17,12 @@ import com.buuz135.functionalstorage.block.FramedFluidDrawerBlock;
 import com.buuz135.functionalstorage.block.FramedSimpleCompactingDrawerBlock;
 import com.buuz135.functionalstorage.block.SimpleCompactingDrawerBlock;
 import com.buuz135.functionalstorage.block.config.FunctionalStorageConfig;
+import com.buuz135.functionalstorage.block.tile.CompactingDrawerTile;
 import com.buuz135.functionalstorage.block.tile.CompactingFramedDrawerTile;
 import com.buuz135.functionalstorage.block.tile.ControllableDrawerTile;
 import com.buuz135.functionalstorage.block.tile.FluidDrawerTile;
 import com.buuz135.functionalstorage.block.tile.FramedDrawerTile;
 import com.buuz135.functionalstorage.block.tile.FramedFluidDrawerTile;
-import com.buuz135.functionalstorage.block.tile.FramedSimpleCompactingDrawerTile;
-import com.buuz135.functionalstorage.block.tile.SimpleCompactingDrawerTile;
 import com.buuz135.functionalstorage.client.FunctionalStorageClient;
 import com.buuz135.functionalstorage.data.FunctionalStorageBlockTagsProvider;
 import com.buuz135.functionalstorage.data.FunctionalStorageBlockstateProvider;
@@ -193,8 +192,7 @@ public class FunctionalStorage extends ModuleController {
         NBTManager.getInstance().scanTileClassForAnnotations(FramedDrawerTile.class);
         NBTManager.getInstance().scanTileClassForAnnotations(CompactingFramedDrawerTile.class);
         NBTManager.getInstance().scanTileClassForAnnotations(FluidDrawerTile.class);
-        NBTManager.getInstance().scanTileClassForAnnotations(SimpleCompactingDrawerTile.class);
-        NBTManager.getInstance().scanTileClassForAnnotations(FramedSimpleCompactingDrawerTile.class);
+        NBTManager.getInstance().scanTileClassForAnnotations(CompactingDrawerTile.class);
 
         EventManager.forge(PlayerInteractEvent.LeftClickBlock.class)
                 .process(event -> {

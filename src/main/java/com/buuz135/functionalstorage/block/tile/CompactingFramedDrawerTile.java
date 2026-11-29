@@ -14,8 +14,8 @@ public class CompactingFramedDrawerTile extends CompactingDrawerTile implements 
     @Save
     private CustomFramedDrawerModelData framedDrawerModelData;
 
-    public CompactingFramedDrawerTile(BasicTileBlock<CompactingDrawerTile> base, BlockEntityType<CompactingDrawerTile> blockEntityType, BlockPos pos, BlockState state) {
-        super(base, blockEntityType, pos, state);
+    public CompactingFramedDrawerTile(BasicTileBlock<CompactingDrawerTile> base, BlockEntityType<CompactingDrawerTile> blockEntityType, BlockPos pos, BlockState state, int slots) {
+        super(base, blockEntityType, pos, state, slots);
         this.framedDrawerModelData = new CustomFramedDrawerModelData(new HashMap<>());
     }
 

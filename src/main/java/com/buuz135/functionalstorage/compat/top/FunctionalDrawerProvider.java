@@ -108,53 +108,53 @@ public class FunctionalDrawerProvider implements IProbeInfoProvider {
             }
             if (blockEntity instanceof CompactingDrawerTile) {
                 CompactingInventoryHandler inventoryHandler = ((CompactingDrawerTile) blockEntity).getHandler();
-                if (player.isShiftKeyDown() || probeMode == ProbeMode.EXTENDED || inventoryHandler.isCreative()) {
-                    ElementVertical abstractElementPanel = new ElementVertical(iProbeInfo.defaultLayoutStyle().spacing(2).leftPadding(7).rightPadding(7));
-                    abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
-                    for (int slot = 0; slot < inventoryHandler.getResultList().size(); slot++) {
-                        abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(inventoryHandler.getStackInSlot(slot).getCount()) + "/" + NumberUtils.getFormatedBigNumber(inventoryHandler.getSlotLimit(slot)), iProbeInfo.defaultItemStyle(), true));
+                if (inventoryHandler.getSlots() == 3) {
+                    if (player.isShiftKeyDown() || probeMode == ProbeMode.EXTENDED || inventoryHandler.isCreative()) {
+                        ElementVertical abstractElementPanel = new ElementVertical(iProbeInfo.defaultLayoutStyle().spacing(2).leftPadding(7).rightPadding(7));
+                        abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
+                        for (int slot = 0; slot < inventoryHandler.getResultList().size(); slot++) {
+                            abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(inventoryHandler.getStackInSlot(slot).getCount()) + "/" + NumberUtils.getFormatedBigNumber(inventoryHandler.getSlotLimit(slot)), iProbeInfo.defaultItemStyle(), true));
+                        }
+                        if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
+                    } else {
+                        ElementHorizontal abstractElementPanel = new ElementHorizontal(iProbeInfo.defaultLayoutStyle().spacing(8).leftPadding(7).rightPadding(7));
+                        abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
+                        int amount = inventoryHandler.getAmount();
+                        int[] displayedAmounts = new int[inventoryHandler.getResultList().size()];
+                        for (int slot = displayedAmounts.length - 1; slot >= 0; slot--) {
+                            displayedAmounts[slot] = (int) Math.floor(amount / inventoryHandler.getResultList().get(slot).getNeeded());
+                            amount -= inventoryHandler.getResultList().get(slot).getNeeded() * displayedAmounts[slot];
+                        }
+                        for (int slot = 0; slot < displayedAmounts.length; slot++) {
+                            abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(displayedAmounts[slot]), iProbeInfo.defaultItemStyle()));
+                        }
+                        if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
                     }
-                    if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
+                    vertical.element(new ElementVertical(iProbeInfo.defaultLayoutStyle().topPadding(4)));
                 } else {
-                    ElementHorizontal abstractElementPanel = new ElementHorizontal(iProbeInfo.defaultLayoutStyle().spacing(8).leftPadding(7).rightPadding(7));
-                    abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
-                    int amount = inventoryHandler.getAmount();
-                    int[] displayedAmounts = new int[inventoryHandler.getResultList().size()];
-                    for (int slot = displayedAmounts.length - 1; slot >= 0; slot--) {
-                        displayedAmounts[slot] = (int) Math.floor(amount / inventoryHandler.getResultList().get(slot).getNeeded());
-                        amount -= inventoryHandler.getResultList().get(slot).getNeeded() * displayedAmounts[slot];
+                    if (player.isShiftKeyDown() || probeMode == ProbeMode.EXTENDED || inventoryHandler.isCreative()) {
+                        ElementVertical abstractElementPanel = new ElementVertical(iProbeInfo.defaultLayoutStyle().spacing(2).leftPadding(7).rightPadding(7));
+                        abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
+                        for (int slot = 0; slot < inventoryHandler.getResultList().size(); slot++) {
+                            abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(inventoryHandler.getStackInSlot(slot).getCount()) + "/" + NumberUtils.getFormatedBigNumber(inventoryHandler.getSlotLimit(slot)), iProbeInfo.defaultItemStyle(), true));
+                        }
+                        if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
+                    } else {
+                        ElementHorizontal abstractElementPanel = new ElementHorizontal(iProbeInfo.defaultLayoutStyle().spacing(8).leftPadding(7).rightPadding(7));
+                        abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
+                        int amount = inventoryHandler.getAmount();
+                        int[] displayedAmounts = new int[inventoryHandler.getResultList().size()];
+                        for (int slot = displayedAmounts.length - 1; slot >= 0; slot--) {
+                            displayedAmounts[slot] = (int) Math.floor(amount / inventoryHandler.getResultList().get(slot).getNeeded());
+                            amount -= inventoryHandler.getResultList().get(slot).getNeeded() * displayedAmounts[slot];
+                        }
+                        for (int slot = 0; slot < displayedAmounts.length; slot++) {
+                            abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(displayedAmounts[slot]), iProbeInfo.defaultItemStyle()));
+                        }
+                        if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
                     }
-                    for (int slot = 0; slot < displayedAmounts.length; slot++) {
-                        abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(displayedAmounts[slot]), iProbeInfo.defaultItemStyle()));
-                    }
-                    if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
+                    vertical.element(new ElementVertical(iProbeInfo.defaultLayoutStyle().topPadding(4)));
                 }
-                vertical.element(new ElementVertical(iProbeInfo.defaultLayoutStyle().topPadding(4)));
-            }
-            if (blockEntity instanceof SimpleCompactingDrawerTile) {
-                CompactingInventoryHandler inventoryHandler = ((SimpleCompactingDrawerTile) blockEntity).getHandler();
-                if (player.isShiftKeyDown() || probeMode == ProbeMode.EXTENDED || inventoryHandler.isCreative()) {
-                    ElementVertical abstractElementPanel = new ElementVertical(iProbeInfo.defaultLayoutStyle().spacing(2).leftPadding(7).rightPadding(7));
-                    abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
-                    for (int slot = 0; slot < inventoryHandler.getResultList().size(); slot++) {
-                        abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(inventoryHandler.getStackInSlot(slot).getCount()) + "/" + NumberUtils.getFormatedBigNumber(inventoryHandler.getSlotLimit(slot)), iProbeInfo.defaultItemStyle(), true));
-                    }
-                    if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
-                } else {
-                    ElementHorizontal abstractElementPanel = new ElementHorizontal(iProbeInfo.defaultLayoutStyle().spacing(8).leftPadding(7).rightPadding(7));
-                    abstractElementPanel.getStyle().borderColor(DARKER_CYAN);
-                    int amount = inventoryHandler.getAmount();
-                    int[] displayedAmounts = new int[inventoryHandler.getResultList().size()];
-                    for (int slot = displayedAmounts.length - 1; slot >= 0; slot--) {
-                        displayedAmounts[slot] = (int) Math.floor(amount / inventoryHandler.getResultList().get(slot).getNeeded());
-                        amount -= inventoryHandler.getResultList().get(slot).getNeeded() * displayedAmounts[slot];
-                    }
-                    for (int slot = 0; slot < displayedAmounts.length; slot++) {
-                        abstractElementPanel.element(new CustomElementItemStack(inventoryHandler.getResultList().get(slot).getResult(), NumberUtils.getFormatedBigNumber(displayedAmounts[slot]), iProbeInfo.defaultItemStyle()));
-                    }
-                    if (!abstractElementPanel.getElements().isEmpty()) vertical.element(abstractElementPanel);
-                }
-                vertical.element(new ElementVertical(iProbeInfo.defaultLayoutStyle().topPadding(4)));
             }
             if (blockEntity instanceof FluidDrawerTile fluidDrawerTile && (player.isShiftKeyDown() || probeMode == ProbeMode.EXTENDED)) {
                 ElementVertical tanksVertical = new ElementVertical(iProbeInfo.defaultLayoutStyle().spacing(2));

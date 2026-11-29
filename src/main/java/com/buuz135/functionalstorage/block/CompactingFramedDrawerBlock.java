@@ -42,7 +42,7 @@ public class CompactingFramedDrawerBlock extends CompactingDrawerBlock implement
 
     @Override
     public BlockEntityType.BlockEntitySupplier<CompactingDrawerTile> getTileEntityFactory() {
-        return (blockPos, state) -> new CompactingFramedDrawerTile(this,  (BlockEntityType<CompactingDrawerTile>) FunctionalStorage.FRAMED_COMPACTING_DRAWER.type().get(), blockPos, state);
+        return (blockPos, state) -> new CompactingFramedDrawerTile(this,  (BlockEntityType<CompactingDrawerTile>) FunctionalStorage.FRAMED_COMPACTING_DRAWER.type().get(), blockPos, state, 3);
     }
 
     @Override
