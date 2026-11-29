@@ -14,6 +14,9 @@ sourceSets {
         }
         resources.srcDir('src/generated/resources')
     }
+    test {
+        resources.srcDir('src/test/generated/resources')
+    }
 }
 
 repositories {
@@ -78,6 +81,11 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             sourceSet = sourceSets.test
+        }
+        testData {
+            clientData()
+            sourceSet = sourceSets.test
+            programArguments.addAll '--mod', 'functionalstorage_test', '--all', '--uncached', '--output', file('src/test/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
     }
 }

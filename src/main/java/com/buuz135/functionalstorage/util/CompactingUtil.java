@@ -5,13 +5,13 @@ import com.buuz135.functionalstorage.recipe.CustomCompactingRecipe;
 import com.hrznstudio.titanium.util.RecipeUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -32,135 +32,74 @@ import java.util.stream.IntStream;
 public class CompactingUtil {
 
     private final Level level;
-    private List<Result> results;
     private final int resultAmount;
     private final List<CustomCompactingRecipe> recipes;
 
     public CompactingUtil(Level level, int resultAmount) {
         this.level = level;
         this.resultAmount = resultAmount;
-        this.results = new ArrayList<>();
         this.recipes = (List<CustomCompactingRecipe>) RecipeUtil.getRecipes(level, FunctionalStorage.CUSTOM_COMPACTING_RECIPE_TYPE.value());
     }
 
-    public void setup(ItemStack stack, int slot){
-
-        if (slot < 0) {
-            autoSetup(stack);
-        } else {
-            manualSetup(stack, slot);
+    public List<Result> setup(ItemStack stack, int slot) {
+        List<Result> results = new ArrayList<>(this.resultAmount);
+        for (int i = 0; i < this.resultAmount; i++) {
+            results.add(new Result());
         }
 
-        results.stream().filter(result1 -> result1.getResult().getCount() > 0).forEach(result1 -> result1.setNeeded(result1.getNeeded() / result1.getResult().getCount()));
-    }
+        boolean rearrange = slot < 0;
+        slot = Math.max(0, slot);
 
-    private void autoSetup(ItemStack stack){
-        results.add(new Result(stack, 1));
-        Result result = findUpperTier(stack);
-        if (!result.getResult().isEmpty()){
-            results.add(result);
-            if (results.size() < this.resultAmount) {
-                result = findUpperTier(result.getResult());
-                if (!result.getResult().isEmpty()) {
-                    result.setNeeded(result.getNeeded() * this.results.get(this.results.size() - 1).getNeeded());
-                    results.add(result);
+        results.set(slot, new Result(stack, 1));
+        for (int i = slot + 1; i < this.resultAmount && !results.get(i - 1).getResult().isEmpty(); i++) {
+            var upper = findUpperTier(results.get(i - 1).getResult());
+            if (!upper.isEmpty()) {
+                upper.setNeeded(upper.getNeeded() * results.get(i - 1).getNeeded());
+                results.set(i, upper);
+            }
+        }
+
+        // If we are allowed to rearrange, try to move up the results as far as possible to make space for inferiour tiers
+        // (we prefer superior tiers to optimise storage space but if we can rearrange we try to use up all slots if enough higher tiers don't exist)
+        if (rearrange) {
+            while (results.getLast().isEmpty()) {
+                for (int i = results.size() - 1; i > 0; i--) {
+                    results.set(i, results.get(i - 1));
                 }
+                results.set(0, new Result());
+                slot++;
             }
         }
-        boolean canFind = true;
-        while (canFind && results.size() < resultAmount) {
-            result = findLowerTier(results.get(0).getResult());
-            if (!result.getResult().isEmpty()) {
-                for (Result result1 : results) {
-                    result1.setNeeded(result1.getNeeded() * result.getNeeded());
+
+        for (int i = slot - 1; i >= 0 && !results.get(i + 1).getResult().isEmpty(); i--) {
+            var lower = findLowerTier(results.get(i + 1).getResult());
+            if (!lower.isEmpty()) {
+                // If this is the new lowest tier, we need to multiply the needed count of all higher tiers by the needed count of this new lowest tier as the lowest tier will become the parent
+                int multiplier = lower.getNeeded();
+                for (int j = i + 1; j < results.size(); j++) {
+                    results.get(j).setNeeded(results.get(j).getNeeded() * multiplier);
                 }
-                result.setNeeded(1);
-                results.addFirst(result);
-            } else {
-                canFind = false;
+                lower.setNeeded(1);
+                results.set(i, lower);
             }
         }
-        while (results.size() < resultAmount) {
-            results.addFirst(new Result(ItemStack.EMPTY, 1));
-        }
-    }
 
-    private void manualSetup(ItemStack stack, int slot){
-        results.clear();
-        results.add(new Result(stack, 1));
-
-        Result current = stack.isEmpty() ? new Result(ItemStack.EMPTY, 0) : findLowerTier(stack);
-        for (int i = 0; i < slot && !current.getResult().isEmpty(); i++) {
-            results.addFirst(current);
-            current = findLowerTier(current.getResult());
-        }
-
-        current = stack.isEmpty() ? new Result(ItemStack.EMPTY, 0) : findUpperTier(stack);
-        for (int i = slot + 1; i < resultAmount && !current.getResult().isEmpty(); i++) {
-            if (results.size() > 1) {
-                current.setNeeded(current.getNeeded() * results.getLast().getNeeded());
-            }
-            results.add(current);
-            current = findUpperTier(current.getResult());
-        }
-
-        for (int i = slot - 1; i >= 0; i--) {
-            Result lower = results.get(i);
-            int multiplier = lower.getNeeded();
-
-            for (int j = i + 1; j < results.size(); j++) {
-                results.get(j).setNeeded(results.get(j).getNeeded() * multiplier);
-            }
-
-            lower.setNeeded(1);
-        }
-
-        while (results.size() < resultAmount) {
-            results.add(Math.max(results.size(), slot), new Result(ItemStack.EMPTY, 1));
-        }
-    }
-
-
-    public List<Result> rearrangeResults(ItemStack clickedItemStack, int clickedSlot) {
-
-        List<Result> rearranged = new ArrayList<>(resultAmount);
-        for (int i = 0; i < resultAmount; i++) {
-            rearranged.add(new Result(ItemStack.EMPTY, 1));
-        }
-
-        int clickedIndex = -1;
-        for (int i = 0; i < results.size(); i++) {
-            if (ItemStack.isSameItem(results.get(i).getResult(), clickedItemStack)) {
-                clickedIndex = i;
-                break;
+        // If we are allowed to rearrange and we haven't managed to fill up all slots, drag the results down to occupy slots starting with zero
+        if (rearrange) {
+            while (results.getFirst().isEmpty()) {
+                for (int i = 0; i < results.size() - 1; i++) {
+                    results.set(i, results.get(i + 1));
+                }
+                results.set(results.size() - 1, new Result());
             }
         }
-        if (clickedIndex < 0) {
-            return results;
+
+        for (Result result : results) {
+            if (!result.isEmpty()) {
+                result.setNeeded(result.getNeeded() / result.getResult().getCount());
+            }
         }
 
-        List<Result> copy = new ArrayList<>(results);
-        Result clickedResult = copy.remove(clickedIndex);
-
-        List<Result> lower  = copy.subList(0, Math.min(clickedIndex, copy.size()));
-        List<Result> higher = copy.subList(Math.min(clickedIndex, copy.size()), copy.size());
-
-        int slotsAbove = resultAmount - clickedSlot - 1;
-
-        rearranged.set(clickedSlot, clickedResult);
-
-        for (int i = 0; i < Math.min(clickedSlot, lower.size()); i++) {
-            rearranged.set(clickedSlot - 1 - i, lower.get(lower.size() - 1 - i));
-        }
-
-        for (int i = 0; i < Math.min(slotsAbove, higher.size()); i++) {
-            rearranged.set(clickedSlot + 1 + i, higher.get(i));
-        }
-
-        return rearranged;
-    }
-
-    public List<Result> getResults() {
         return results;
     }
 
@@ -315,10 +254,13 @@ public class CompactingUtil {
     }
 
     public static class Result{
-
         private ItemStack result;
         private ItemResource resource;
         private int needed;
+
+        public Result() {
+            this(ItemStack.EMPTY, 1);
+        }
 
         public Result(ItemStack result, int needed) {
             this.result = result;
@@ -353,6 +295,10 @@ public class CompactingUtil {
                     "result=" + result +
                     ", needed=" + needed +
                     '}';
+        }
+
+        public boolean isEmpty() {
+            return resource.isEmpty();
         }
     }
 

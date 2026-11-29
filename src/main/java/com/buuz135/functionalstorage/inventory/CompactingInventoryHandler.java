@@ -67,7 +67,7 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
         return resultList.stream().anyMatch(result -> !result.getResult().isEmpty());
     }
 
-    public void setup(List<CompactingUtil.Result> results) {
+    private void setup(List<CompactingUtil.Result> results) {
         this.resultList = results;
         this.parent = results.get(0).getResult();
         if (this.parent.isEmpty()) {
@@ -81,12 +81,10 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
     }
 
     public void recalculate(ItemStack parent, int parentSlot) {
-        boolean rearrangeWithParentFixed = false;
         if (parentSlot == -1) {
             for (int i = 0; i < this.slots; i++) {
                 if (ItemResource.of(parent).equals(getResource(i))) {
                     parentSlot = i;
-                    rearrangeWithParentFixed = true;
                     break;
                 }
             }
@@ -102,12 +100,12 @@ public abstract class CompactingInventoryHandler extends SnapshotJournal<Integer
             }
 
             CompactingUtil compactingUtil = new CompactingUtil(getLevel(), this.slots);
-            compactingUtil.setup(parent, parentSlot);
-            this.setup(rearrangeWithParentFixed ? compactingUtil.rearrangeResults(parent, parentSlot) : compactingUtil.getResults());
+            var results = compactingUtil.setup(parent, parentSlot);
+            this.setup(results);
 
             // Recalculate the amount based on the old parent
             if (!oldParent.isEmpty()) {
-                for (CompactingUtil.Result result : compactingUtil.getResults()) {
+                for (CompactingUtil.Result result : results) {
                     if (ItemStack.isSameItemSameComponents(result.getResult(), oldParent)) {
                         this.amount = oldParent.getCount() * result.getNeeded();
                         break;

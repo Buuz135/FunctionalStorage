@@ -1,0 +1,10 @@
+{
+  "type": "functionalstorage:custom_compacting",
+  "higher_input": {
+    "id": "functionalstorage_test_compacting_recipe_calculation_test_compacting_calculation:compact_3"
+  },
+  "lower_input": {
+    "count": 3,
+    "id": "functionalstorage_test_compacting_recipe_calculation_test_compacting_calculation:compact_2"
+  }
+}

@@ -104,10 +104,7 @@ public class CompactingDrawerTile extends ItemControllableDrawerTile<CompactingD
         if (!handler.isSetup() && slot != -1 && isServer() && handler.isValid(slot, ItemResource.of(stack))) {
             stack = playerIn.getItemInHand(hand).copy();
             stack.setCount(1);
-            CompactingUtil compactingUtil = new CompactingUtil(this.level, 3);
-            compactingUtil.setup(stack, slot);
-            List<CompactingUtil.Result> rearrangedResults = compactingUtil.rearrangeResults(stack, slot);
-            handler.setup(rearrangedResults);
+            handler.recalculate(stack, slot);
             markForUpdate();
         }
         return super.onSlotActivated(playerIn, hand, facing, hitX, hitY, hitZ, slot);
