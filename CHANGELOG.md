@@ -1,3 +1,10 @@
+# Version 1.6.6
+
+* Fixed crash involving drawers with a void upgrade and a creative vending upgrade - voidsipp
+* Allow swapping upgrades in-place, closes #350 - Matyrobbrt
+* Fix compacting drawer stack item handler and increase compacting drawer reliability - Matyrobbrt
+* Update compacting drawer recipes on reload, closes #520 - Matyrobbrt
+
 # VERSION 1.6.5
 
 * Change how creative vending works to make it more reliable - Matyrobbrt
