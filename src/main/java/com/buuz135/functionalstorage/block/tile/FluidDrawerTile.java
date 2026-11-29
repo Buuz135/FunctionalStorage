@@ -225,6 +225,8 @@ public class FluidDrawerTile extends ControllableDrawerTile<FluidDrawerTile> {
     @Override
     public boolean canReplaceStorageUpgradeInSlot(int slot, ItemStack newUpgrade) {
         if (isStorageUpgradeLocked()) return false;
+        if (!newUpgrade.isEmpty() && newUpgrade.get(FSAttachments.FLUID_STORAGE_MODIFIER) == null) return false; // Prevent inserting items that are not storage upgrades
+        if (getStorageUpgrades().getStackInSlot(slot).is(FunctionalStorage.CREATIVE_UPGRADE)) return true; // Always allow taking out the creative vending upgrade
         var replacement = new ItemStack[getStorageUpgrades().getSlots()];
         replacement[slot] = newUpgrade;
         var newSize = SizeProvider.calculateAsFactor(getStorageUpgrades(), FSAttachments.FLUID_STORAGE_MODIFIER, baseSize, replacement);
