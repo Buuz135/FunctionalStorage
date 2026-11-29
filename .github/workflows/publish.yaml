@@ -22,8 +22,13 @@ jobs:
       - name: make gradle wrapper executable
         if: ${{ runner.os != 'Windows' }}
         run: chmod +x ./gradlew
+      - name: Split version
+        env:
+          TAG: ${{ github.ref_name }}
+        id: split-version
+        run: echo "fragment=${TAG##*-}" >> $GITHUB_OUTPUT
       - name: build
-        run: ./gradlew build
+        run: ./gradlew build -Pversion=${{ steps.split-version.outputs.fragment }}
       - name: Publish Minecraft Mods Forge
         uses: Kir-Antipov/mc-publish@v3.3.1
         with:
