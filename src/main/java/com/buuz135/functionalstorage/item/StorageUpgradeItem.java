@@ -3,8 +3,6 @@ package com.buuz135.functionalstorage.item;
 import com.buuz135.functionalstorage.block.config.FunctionalStorageConfig;
 import com.buuz135.functionalstorage.item.component.SizeProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -38,14 +36,10 @@ public class StorageUpgradeItem extends UpgradeItem {
     }
 
     @Override
-    public Component getName(ItemStack p_41458_) {
-        Component component = super.getName(p_41458_);
-        if (component instanceof MutableComponent) {
-            ((MutableComponent) component).setStyle(Style.EMPTY.withColor(storageTier == StorageTier.NETHERITE
-                    ? Mth.hsvToRgb((System.currentTimeMillis() / 50L % 360L) / 360f, 1, 1)
-                    : storageTier.getColor()));
-        }
-        return component;
+    public Component getName(ItemStack stack) {
+        return super.getName(stack).copy().withColor(storageTier == StorageTier.NETHERITE
+                ? Mth.hsvToRgb((System.currentTimeMillis() / 50L % 360L) / 360f, 1, 1)
+                : storageTier.getColor());
     }
 
     public enum StorageTier {

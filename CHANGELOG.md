@@ -1,3 +1,6 @@
+# Version 1.6.7
+* Fixed accidental mutation of default item component values (AE2 systems would not properly stack Netherite Storage Upgrades) - Matyrobbrt
+
 # Version 1.6.6
 
 * Fixed crash involving drawers with a void upgrade and a creative vending upgrade - voidsipp
