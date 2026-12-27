@@ -28,8 +28,8 @@ public class ConfigurationToolItem extends BasicItem {
     public static final String NBT_MODE = "Mode";
 
     public static ConfigurationAction getAction(ItemStack stack) {
-        if (stack.hasTag()) {
-            return ConfigurationAction.valueOf(stack.getOrCreateTag().getString(NBT_MODE));
+        if (stack.hasTag() && stack.getTag().contains(NBT_MODE)) {
+            return ConfigurationAction.valueOf(stack.getTag().getString(NBT_MODE));
         }
         return ConfigurationAction.LOCKING;
     }
