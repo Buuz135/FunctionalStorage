@@ -6,7 +6,6 @@ import com.hrznstudio.titanium.util.RecipeUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -158,9 +157,8 @@ public class CompactingUtil {
         if (!(level instanceof ServerLevel serverLevel)) return new Result(ItemStack.EMPTY, 0);
         for (var rcp : serverLevel.getServer().getRecipeManager().getRecipes()) {
             if (!(rcp.value() instanceof ShapedRecipe craftingRecipe)) continue;
-            ItemStack output = craftingRecipe.display().stream()
-                    .map(display -> display.result().resolveForFirstStack(ContextMap.EMPTY))
-                    .filter(result -> !result.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
+            if (craftingRecipe.result == null || craftingRecipe.result.item().value() != stack.getItem()) continue;
+            ItemStack output = craftingRecipe.result.create();
             if (!ItemStack.isSameItem(stack, output)) continue;
             List<Ingredient> ingredients = craftingRecipe.getIngredients().stream().flatMap(java.util.Optional::stream).toList();
             ItemStack match = tryMatch(stack, ingredients);

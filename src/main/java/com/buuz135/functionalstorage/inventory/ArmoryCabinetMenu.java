@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import com.buuz135.functionalstorage.util.StorageTransferUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.minecraft.world.item.TooltipFlag;
 
 import java.util.ArrayList;
@@ -176,14 +177,14 @@ public class ArmoryCabinetMenu extends AbstractContainerMenu {
             if (index < VISIBLE_SLOTS) {
                 if (!moveItemStackTo(stack, VISIBLE_SLOTS, this.slots.size(), true)) return ItemStack.EMPTY;
             } else {
-                ItemStack remainder = stack;
                 ItemResource resource = ItemResource.of(stack);
-                for (int armorySlot = 0; armorySlot < handler.size() && !remainder.isEmpty(); armorySlot++) {
-                    int inserted = StorageTransferUtil.insert(handler, armorySlot, resource, remainder.getCount(), true);
-                    if (inserted > 0) remainder = inserted == remainder.getCount() ? ItemStack.EMPTY : remainder.copyWithCount(remainder.getCount() - inserted);
+                int inserted;
+                try (Transaction transaction = Transaction.openRoot()) {
+                    inserted = handler.insert(resource, stack.getCount(), transaction);
+                    if (inserted > 0) transaction.commit();
                 }
-                if (remainder.getCount() == stack.getCount()) return ItemStack.EMPTY;
-                stack.setCount(remainder.getCount());
+                if (inserted == 0) return ItemStack.EMPTY;
+                stack.shrink(inserted);
                 rebuildFilter();
             }
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
