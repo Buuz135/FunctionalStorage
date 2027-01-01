@@ -7,6 +7,7 @@ import com.buuz135.functionalstorage.item.component.SizeProvider;
 import com.buuz135.functionalstorage.util.CompactingUtil;
 import com.buuz135.functionalstorage.util.Utils;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +17,9 @@ import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
+import javax.annotation.Nonnull;
+import java.util.List;
+
 public class CompactingStackItemHandler extends CompactingInventoryHandler {
 
     private final ItemAccess access;
@@ -24,6 +28,7 @@ public class CompactingStackItemHandler extends CompactingInventoryHandler {
     private final float storageMultiplier;
     private final boolean isVoid;
     private final boolean isCreative;
+    private boolean needsRecalculation;
 
     public CompactingStackItemHandler(ItemAccess access, int slots, float baseSize, ServerLevel level) {
         super(slots);
@@ -55,8 +60,105 @@ public class CompactingStackItemHandler extends CompactingInventoryHandler {
         this.storageMultiplier = storageMultiplier;
         this.isVoid = isVoid;
         this.isCreative = isCreative;
+        this.needsRecalculation = !super.getParent().isEmpty();
+    }
 
-        recalculate(getParent(), -1);
+    private void ensureRecalculated() {
+        if (this.needsRecalculation) {
+            this.needsRecalculation = false;
+            super.recalculate(super.getParent(), -1);
+        }
+    }
+
+    @Nonnull
+    @Override
+    public ItemStack getStackInSlot(int slot) {
+        ensureRecalculated();
+        return super.getStackInSlot(slot);
+    }
+
+    @Override
+    public boolean isSetup() {
+        ensureRecalculated();
+        return super.isSetup();
+    }
+
+    @Override
+    public void recalculate(ItemStack parent, int parentSlot) {
+        this.needsRecalculation = false;
+        super.recalculate(parent, parentSlot);
+    }
+
+    @Override
+    public int getAmount() {
+        ensureRecalculated();
+        return super.getAmount();
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        ensureRecalculated();
+        return super.getSlotLimit(slot);
+    }
+
+    @Override
+    public int getSlotLimitBase(int slot) {
+        ensureRecalculated();
+        return super.getSlotLimitBase(slot);
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        ensureRecalculated();
+        return super.serializeNBT(provider);
+    }
+
+    @Override
+    public double getTotalAmount() {
+        ensureRecalculated();
+        return super.getTotalAmount();
+    }
+
+    @Override
+    public List<CompactingUtil.Result> getResultList() {
+        ensureRecalculated();
+        return super.getResultList();
+    }
+
+    @Override
+    public ItemStack getParent() {
+        ensureRecalculated();
+        return super.getParent();
+    }
+
+    @Override
+    public ItemResource getResource(int index) {
+        ensureRecalculated();
+        return super.getResource(index);
+    }
+
+    @Override
+    public long getAmountAsLong(int index) {
+        ensureRecalculated();
+        return super.getAmountAsLong(index);
+    }
+
+    @Override
+    public long getCapacityAsLong(int index, ItemResource resource) {
+        ensureRecalculated();
+        return super.getCapacityAsLong(index, resource);
+    }
+
+    @Override
+    public int insert(int index, ItemResource resource, int requested, TransactionContext transaction) {
+        ensureRecalculated();
+        return super.insert(index, resource, requested, transaction);
+    }
+
+    @Override
+    public int extract(int index, ItemResource resource, int requested, TransactionContext transaction) {
+        ensureRecalculated();
+        return super.extract(index, resource, requested, transaction);
     }
 
     @Override

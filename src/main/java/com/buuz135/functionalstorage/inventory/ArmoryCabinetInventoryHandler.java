@@ -62,11 +62,16 @@ public abstract class ArmoryCabinetInventoryHandler extends SnapshotJournal<List
 
     private boolean isCertifiedResource(ItemResource resource) {
         if (resource.isEmpty()) return false;
-        ItemStack stack = resource.toStack();
-        if (stack.getCapability(Capabilities.Item.ITEM, new DummyItemAccess(resource)) != null) return false;
-        if (resource.typeHolder().is(StorageTags.ARMORY_CABINET_INSERTABLE)) return true;
-        if (resource.getMaxStackSize() > 1) return false;
-        return stack.isDamageableItem() || stack.isEnchantable() || resource.has(DataComponents.JUKEBOX_PLAYABLE) || resource.has(DataComponents.EQUIPPABLE) || resource.is(Items.ENCHANTED_BOOK);
+        if (!resource.typeHolder().is(StorageTags.ARMORY_CABINET_INSERTABLE)) {
+            if (resource.getMaxStackSize() > 1) return false;
+            if (!resource.has(DataComponents.JUKEBOX_PLAYABLE)
+                    && !resource.has(DataComponents.EQUIPPABLE)
+                    && !resource.is(Items.ENCHANTED_BOOK)
+                    && !resource.test(stack -> stack.isDamageableItem() || stack.isEnchantable())) {
+                return false;
+            }
+        }
+        return resource.toStack().getCapability(Capabilities.Item.ITEM, new DummyItemAccess(resource)) == null;
     }
 
     @Override
@@ -132,6 +137,24 @@ public abstract class ArmoryCabinetInventoryHandler extends SnapshotJournal<List
     @Override
     public boolean isValid(int index, ItemResource resource) {
         return isCertifiedResource(resource);
+    }
+
+    @Override
+    public int insert(ItemResource resource, int amount, TransactionContext transaction) {
+        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+        if (amount == 0 || !isCertifiedResource(resource)) return 0;
+        int inserted = 0;
+        for (int index = 0; index < stackList.size() && inserted < amount; index++) {
+            if (stackList.get(index).isEmpty()) {
+                if (inserted == 0) {
+                    updateSnapshots(transaction);
+                }
+                stackList.set(index, resource.toStack(1));
+                resourceList.set(index, resource);
+                inserted++;
+            }
+        }
+        return inserted;
     }
 
     @Override
